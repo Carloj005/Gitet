@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClayGet</string>
+    <string name="widget_name">ClayGet</string>
+    <string name="widget_description">Mostra issues, pull request e stelle delle repository GitHub selezionate.</string>
+    <string name="widget_syncing">Aggiornamento…</string>
+    <string name="widget_updated_at">Aggiornato alle %1$s</string>
+    <string name="widget_not_configured">Configura il token GitHub</string>
+    <string name="widget_tap_refresh">Tocca aggiorna</string>
+    <string name="widget_empty_no_token">Tocca per collegare il tuo account GitHub</string>
+    <string name="widget_empty_no_repos">Tocca per selezionare le repository</string>
+    <string name="widget_empty_loading">Caricamento repository… tocca aggiorna</string>
+    <string name="cd_refresh">Aggiorna dati</string>
+    <string name="cd_settings">Impostazioni</string>
+    <string name="cd_issues">Issues aperte</string>
+    <string name="cd_prs">Pull request aperte</string>
+    <string name="cd_stars">Stelle</string>
+</resources>

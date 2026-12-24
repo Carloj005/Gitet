@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gh_bg">#FF0D1117</color>
+    <color name="gh_surface">#FF161B22</color>
+    <color name="gh_surface_alt">#FF1C2128</color>
+    <color name="gh_border">#FF30363D</color>
+    <color name="gh_text_primary">#FFE6EDF3</color>
+    <color name="gh_text_secondary">#FF8B949E</color>
+    <color name="gh_blue">#FF2F81F7</color>
+    <color name="gh_issue_green">#FF3FB950</color>
+    <color name="gh_issue_bg">#283FB950</color>
+    <color name="gh_pr_purple">#FFA371F7</color>
+    <color name="gh_pr_bg">#28A371F7</color>
+    <color name="gh_star_gold">#FFE3B341</color>
+    <color name="gh_star_bg">#24E3B341</color>
+    <color name="gh_muted_bg">#FF21262D</color>
+    <color name="gh_error">#FFF85149</color>
+</resources>
