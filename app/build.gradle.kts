@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.clayget.widget"
+    namespace = "com.gitet.widget"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.clayget.widget"
+        applicationId = "com.gitet.widget"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -1,4 +1,4 @@
-package com.clayget.widget.work
+package com.gitet.widget.work
 
 import android.content.Context
 import androidx.work.Constraints
@@ -10,10 +10,10 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.clayget.widget.data.ApiResult
-import com.clayget.widget.data.GitHubApiClient
-import com.clayget.widget.data.PrefsStore
-import com.clayget.widget.widget.ClayGetWidgetProvider
+import com.gitet.widget.data.ApiResult
+import com.gitet.widget.data.GitHubApiClient
+import com.gitet.widget.data.PrefsStore
+import com.gitet.widget.widget.GitetWidgetProvider
 import java.util.concurrent.TimeUnit
 
 class SyncWorker(
@@ -29,12 +29,12 @@ class SyncWorker(
         if (token.isBlank() || selected.isEmpty()) {
             prefs.isRefreshing = false
             prefs.lastError = null
-            ClayGetWidgetProvider.updateAllWidgets(applicationContext)
+            GitetWidgetProvider.updateAllWidgets(applicationContext)
             return Result.success()
         }
 
         prefs.isRefreshing = true
-        ClayGetWidgetProvider.updateAllWidgets(applicationContext)
+        GitetWidgetProvider.updateAllWidgets(applicationContext)
 
         return when (val res = GitHubApiClient.fetchRepoStats(token, selected)) {
             is ApiResult.Success -> {
@@ -42,21 +42,21 @@ class SyncWorker(
                 prefs.lastUpdatedMillis = System.currentTimeMillis()
                 prefs.lastError = null
                 prefs.isRefreshing = false
-                ClayGetWidgetProvider.updateAllWidgets(applicationContext)
+                GitetWidgetProvider.updateAllWidgets(applicationContext)
                 Result.success()
             }
             is ApiResult.Error -> {
                 prefs.lastError = res.message
                 prefs.isRefreshing = false
-                ClayGetWidgetProvider.updateAllWidgets(applicationContext)
-                Result.retry()
+                GitetWidgetProvider.updateAllWidgets(applicationContext)
+                if (res.retryable) Result.retry() else Result.failure()
             }
         }
     }
 
     companion object {
-        private const val PERIODIC_WORK_NAME = "clayget_periodic_sync"
-        private const val IMMEDIATE_WORK_NAME = "clayget_immediate_sync"
+        private const val PERIODIC_WORK_NAME = "gitet_periodic_sync"
+        private const val IMMEDIATE_WORK_NAME = "gitet_immediate_sync"
 
         fun schedulePeriodic(context: Context, intervalMinutes: Long) {
             val constraints = Constraints.Builder()

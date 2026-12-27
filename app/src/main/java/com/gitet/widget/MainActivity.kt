@@ -1,4 +1,4 @@
-package com.clayget.widget
+package com.gitet.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -30,7 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
@@ -73,12 +73,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.clayget.widget.data.ApiResult
-import com.clayget.widget.data.GitHubApiClient
-import com.clayget.widget.data.PrefsStore
-import com.clayget.widget.data.RepoSummary
-import com.clayget.widget.widget.ClayGetWidgetProvider
-import com.clayget.widget.work.SyncWorker
+import com.gitet.widget.data.ApiResult
+import com.gitet.widget.data.GitHubApiClient
+import com.gitet.widget.data.PrefsStore
+import com.gitet.widget.data.RepoSummary
+import com.gitet.widget.widget.GitetWidgetProvider
+import com.gitet.widget.work.SyncWorker
 import kotlinx.coroutines.launch
 
 private val GhBg = Color(0xFF0D1117)
@@ -91,7 +91,7 @@ private val GhGreen = Color(0xFF3FB950)
 private val GhStar = Color(0xFFE3B341)
 private val GhError = Color(0xFFF85149)
 
-private val ClayGetColorScheme = darkColorScheme(
+private val GitetColorScheme = darkColorScheme(
     primary = GhBlue,
     onPrimary = Color.White,
     background = GhBg,
@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
         val prefs = PrefsStore(this)
 
         setContent {
-            MaterialTheme(colorScheme = ClayGetColorScheme) {
+            MaterialTheme(colorScheme = GitetColorScheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = GhBg
@@ -191,7 +191,7 @@ private fun ConfigScreen(
         ) {
             Column {
                 Text(
-                    text = "ClayGet",
+                    text = "Gitet",
                     color = GhTextPrimary,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
@@ -206,7 +206,7 @@ private fun ConfigScreen(
                 IconButton(
                     onClick = {
                         val manager = AppWidgetManager.getInstance(context)
-                        val provider = ComponentName(context, ClayGetWidgetProvider::class.java)
+                        val provider = ComponentName(context, GitetWidgetProvider::class.java)
                         if (manager.isRequestPinAppWidgetSupported) {
                             manager.requestPinAppWidget(provider, null, null)
                         } else {
@@ -219,7 +219,7 @@ private fun ConfigScreen(
                     }
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AddToHomeScreen,
+                        imageVector = Icons.AutoMirrored.Rounded.AddToHomeScreen,
                         contentDescription = "Aggiungi widget alla Home",
                         tint = GhBlue
                     )
@@ -259,9 +259,15 @@ private fun ConfigScreen(
                                 onClick = {
                                     val intent = Intent(
                                         Intent.ACTION_VIEW,
-                                        Uri.parse("https://github.com/settings/tokens/new?scopes=repo&description=ClayGet")
+                                        Uri.parse("https://github.com/settings/tokens/new?scopes=repo&description=Gitet")
                                     )
-                                    context.startActivity(intent)
+                                    runCatching { context.startActivity(intent) }.onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            "Nessun browser trovato per aprire GitHub.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                             ) {
@@ -290,7 +296,7 @@ private fun ConfigScreen(
                                         } else {
                                             Icons.Rounded.Visibility
                                         },
-                                        contentDescription = null,
+                                        contentDescription = if (showToken) "Nascondi token" else "Mostra token",
                                         tint = GhTextSecondary
                                     )
                                 }
@@ -443,7 +449,7 @@ private fun ConfigScreen(
                                     IconButton(onClick = { searchQuery = "" }) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
-                                            contentDescription = null,
+                                            contentDescription = "Cancella ricerca",
                                             tint = GhTextSecondary
                                         )
                                     }
@@ -534,7 +540,7 @@ private fun ConfigScreen(
                                 SyncWorker.cancelPeriodic(context)
                             }
 
-                            ClayGetWidgetProvider.updateAllWidgets(context)
+                            GitetWidgetProvider.updateAllWidgets(context)
                             isSaving = false
                             Toast.makeText(context, "Widget aggiornato!", Toast.LENGTH_SHORT).show()
                             onSaveComplete()

@@ -1,22 +1,21 @@
-package com.clayget.widget.widget
+package com.gitet.widget.widget
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
-import com.clayget.widget.R
-import com.clayget.widget.data.PrefsStore
-import com.clayget.widget.data.RepoStats
+import com.gitet.widget.R
+import com.gitet.widget.data.PrefsStore
+import com.gitet.widget.data.RepoStats
 import java.util.Locale
 
-class ClayGetWidgetService : RemoteViewsService() {
+class GitetWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return ClayGetRepoListFactory(applicationContext)
+        return GitetRepoListFactory(applicationContext)
     }
 }
 
-private class ClayGetRepoListFactory(
+private class GitetRepoListFactory(
     private val context: Context
 ) : RemoteViewsService.RemoteViewsFactory {
 
@@ -68,7 +67,7 @@ private class ClayGetRepoListFactory(
         )
 
         val fillInIntent = Intent().apply {
-            data = Uri.parse(item.url)
+            putExtra(WidgetActionReceiver.EXTRA_REPO_URL, item.url)
         }
         views.setOnClickFillInIntent(R.id.repo_item_root, fillInIntent)
 

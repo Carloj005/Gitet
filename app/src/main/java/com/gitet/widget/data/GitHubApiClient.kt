@@ -1,4 +1,4 @@
-package com.clayget.widget.data
+package com.gitet.widget.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,7 +80,14 @@ object GitHubApiClient {
             if (token.isBlank()) {
                 return@withContext ApiResult.Error("Token mancante")
             }
-            val cleaned = fullNames.map { it.trim() }.filter { it.contains('/') }.distinct().sorted()
+            val cleaned = fullNames
+                .map { it.trim() }
+                .filter {
+                    val parts = it.split('/')
+                    parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()
+                }
+                .distinct()
+                .sorted()
             if (cleaned.isEmpty()) {
                 return@withContext ApiResult.Success(emptyList())
             }
@@ -150,7 +157,7 @@ object GitHubApiClient {
                 setRequestProperty("Authorization", "Bearer $token")
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "ClayGet-Android/1.0")
+                setRequestProperty("User-Agent", "Gitet-Android/1.0")
             }
 
             val payload = JSONObject().put("query", query).toString()
@@ -174,8 +181,8 @@ object GitHubApiClient {
                         ApiResult.Success(json)
                     }
                 }
-                401 -> ApiResult.Error("Token GitHub non valido o scaduto (401).")
-                403 -> ApiResult.Error("Accesso negato o rate limit superato (403).")
+                401 -> ApiResult.Error("Token GitHub non valido o scaduto (401).", retryable = false)
+                403 -> ApiResult.Error("Accesso negato o rate limit superato (403).", retryable = false)
                 else -> ApiResult.Error("Errore GitHub HTTP $code.")
             }
         } catch (e: Exception) {
@@ -192,6 +199,11 @@ object GitHubApiClient {
     }
 
     private fun escapeGraphQlString(value: String): String {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"")
+        return value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
     }
 }

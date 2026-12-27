@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ClayGet"
+rootProject.name = "Gitet"
 include(":app")

@@ -1,4 +1,4 @@
-package com.clayget.widget.data
+package com.gitet.widget.data
 
 data class RepoSummary(
     val fullName: String,
@@ -22,5 +22,5 @@ data class RepoStats(
 
 sealed class ApiResult<out T> {
     data class Success<T>(val data: T) : ApiResult<T>()
-    data class Error(val message: String) : ApiResult<Nothing>()
+    data class Error(val message: String, val retryable: Boolean = true) : ApiResult<Nothing>()
 }

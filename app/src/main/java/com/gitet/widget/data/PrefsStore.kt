@@ -1,4 +1,4 @@
-package com.clayget.widget.data
+package com.gitet.widget.data
 
 import android.content.Context
 import org.json.JSONArray
@@ -124,7 +124,7 @@ class PrefsStore(context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "clayget_prefs"
+        private const val PREFS_NAME = "gitet_prefs"
         private const val KEY_TOKEN = "github_token"
         private const val KEY_SELECTED_REPOS = "selected_repos"
         private const val KEY_REFRESH_INTERVAL = "refresh_interval_minutes"

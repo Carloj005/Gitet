@@ -1,4 +1,4 @@
-package com.clayget.widget.widget
+package com.gitet.widget.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -9,15 +9,15 @@ import android.content.Intent
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
-import com.clayget.widget.MainActivity
-import com.clayget.widget.R
-import com.clayget.widget.data.PrefsStore
-import com.clayget.widget.work.SyncWorker
+import com.gitet.widget.MainActivity
+import com.gitet.widget.R
+import com.gitet.widget.data.PrefsStore
+import com.gitet.widget.work.SyncWorker
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ClayGetWidgetProvider : AppWidgetProvider() {
+class GitetWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
         context: Context,
@@ -31,16 +31,6 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
         }
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
-        }
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == ACTION_REFRESH) {
-            val prefs = PrefsStore(context)
-            prefs.isRefreshing = true
-            updateAllWidgets(context)
-            SyncWorker.triggerImmediateSync(context)
         }
     }
 
@@ -58,11 +48,9 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_REFRESH = "com.clayget.widget.ACTION_REFRESH"
-
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, ClayGetWidgetProvider::class.java)
+            val component = ComponentName(context, GitetWidgetProvider::class.java)
             val ids = manager.getAppWidgetIds(component)
             if (ids.isEmpty()) return
             for (id in ids) {
@@ -78,9 +66,9 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val prefs = PrefsStore(context)
-            val views = RemoteViews(context.packageName, R.layout.widget_clayget)
+            val views = RemoteViews(context.packageName, R.layout.widget_gitet)
 
-            // Open app intent (header / settings / empty state)
+            // Open app intent (settings / empty state)
             val configIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -94,9 +82,9 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_btn_settings, configPendingIntent)
             views.setOnClickPendingIntent(R.id.widget_empty_view, configPendingIntent)
 
-            // Refresh button intent
-            val refreshIntent = Intent(context, ClayGetWidgetProvider::class.java).apply {
-                action = ACTION_REFRESH
+            // Refresh button intent targeting non-exported WidgetActionReceiver
+            val refreshIntent = Intent(context, WidgetActionReceiver::class.java).apply {
+                action = WidgetActionReceiver.ACTION_REFRESH
             }
             val refreshPendingIntent = PendingIntent.getBroadcast(
                 context,
@@ -149,7 +137,7 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_empty_text, emptyMessage)
 
             // RemoteViews adapter for scrollable repo list
-            val serviceIntent = Intent(context, ClayGetWidgetService::class.java).apply {
+            val serviceIntent = Intent(context, GitetWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
             }
@@ -157,17 +145,17 @@ class ClayGetWidgetProvider : AppWidgetProvider() {
             views.setRemoteAdapter(R.id.widget_repo_list, serviceIntent)
             views.setEmptyView(R.id.widget_repo_list, R.id.widget_empty_view)
 
-            // Click template for opening individual GitHub repos
-            val viewRepoTemplate = Intent(Intent.ACTION_VIEW).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            // Explicit mutable PendingIntent template (Android 14+ compliant)
+            val openRepoTemplate = Intent(context, WidgetActionReceiver::class.java).apply {
+                action = WidgetActionReceiver.ACTION_OPEN_REPO
             }
-            val viewRepoPendingIntent = PendingIntent.getActivity(
+            val openRepoPendingIntent = PendingIntent.getBroadcast(
                 context,
                 appWidgetId + 2000,
-                viewRepoTemplate,
+                openRepoTemplate,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
-            views.setPendingIntentTemplate(R.id.widget_repo_list, viewRepoPendingIntent)
+            views.setPendingIntentTemplate(R.id.widget_repo_list, openRepoPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

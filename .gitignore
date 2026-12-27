@@ -5,8 +5,13 @@ app/build/
 *.apk
 *.aab
 
-# Local SDK config
+# Local SDK & Signing Secrets
 local.properties
+*.jks
+*.keystore
+keystore.properties
+.env
+*.env
 
 # Android Studio / IDE
 .idea/

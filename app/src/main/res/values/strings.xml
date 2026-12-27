@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ClayGet</string>
-    <string name="widget_name">ClayGet</string>
+    <string name="app_name">Gitet</string>
+    <string name="widget_name">Gitet</string>
     <string name="widget_description">Mostra issues, pull request e stelle delle repository GitHub selezionate.</string>
     <string name="widget_syncing">Aggiornamento…</string>
     <string name="widget_updated_at">Aggiornato alle %1$s</string>

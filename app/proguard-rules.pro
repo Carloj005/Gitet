@@ -1,1 +1,1 @@
-# Keep rules for ClayGet
+# Keep rules for Gitet
